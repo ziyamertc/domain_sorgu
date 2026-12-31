@@ -1,0 +1,16 @@
+# Bağımlılıklar
+node_modules/
+
+# Derleme çıktıları (kurulum dosyası ve paketlenmiş uygulama)
+dist/
+dist-installer/
+
+# Freebuff çalışma klasörü
+.freebuff/
+
+# Günlükler ve geçici dosyalar
+*.log
+*.tmp
+tmp/
+Thumbs.db
+.DS_Store

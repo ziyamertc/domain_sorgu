@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Domain Süre Sorgu — Kayıt Kontrol Fişi</title>
+  <link rel="icon" type="image/png" href="/assets/icon.png" />
+  <meta name="theme-color" content="#ff3b00" />
+  <style>
+    :root {
+      --paper: #ece6d9;
+      --paper2: #f6f1e6;
+      --ink: #111111;
+      --accent: #ff3b00;
+      --muted: #5b554a;
+      --grid: rgba(17, 17, 17, 0.045);
+      --line: rgba(17, 17, 17, 0.35);
+      --line2: rgba(17, 17, 17, 0.25);
+      --placeholder: #b3aa99;
+      --ok: #3d6b00;
+      --warn: #a35a00;
+      --display: "Haettenschweiler", "Impact", "Arial Narrow Bold", "Arial Black", sans-serif;
+      --mono: "Cascadia Mono", "Consolas", "Courier New", ui-monospace, monospace;
+    }
+    [data-theme="dark"] {
+      --paper: #14120f;
+      --paper2: #1d1a15;
+      --ink: #ece6d9;
+      --accent: #ff5a1f;
+      --muted: #a89f8e;
+      --grid: rgba(236, 230, 217, 0.06);
+      --line: rgba(236, 230, 217, 0.3);
+      --line2: rgba(236, 230, 217, 0.2);
+      --placeholder: #6a6255;
+      --ok: #b9e84a;
+      --warn: #ffb000;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--mono);
+      background-color: var(--paper);
+      background-image:
+        repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 28px);
+      padding-bottom: 70px;
+      overflow-x: hidden;
+    }
+
+    /* ---- ÜST ŞERİT ---- */
+    .ticker {
+      background: var(--ink);
+      color: var(--paper);
+      overflow: hidden;
+      white-space: nowrap;
+      border-bottom: 4px solid var(--ink);
+    }
+    .ticker-track {
+      display: inline-block;
+      padding: 9px 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      animation: ticker 26s linear infinite;
+    }
+    .ticker-track b { color: var(--accent); margin: 0 6px; }
+    @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    .sheet {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* ---- ÜST ÇUBUK ---- */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 20px;
+    }
+    .topbar .brand {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .tool-btn {
+      border: 2px solid var(--ink);
+      background: var(--paper2);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 7px 12px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .tool-btn:hover { background: var(--ink); color: var(--paper); }
+    .tool-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+
+    /* ---- BAŞLIK ---- */
+    .masthead { padding: 26px 0 10px; }
+    .kicker {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      border: 2px solid var(--ink);
+      padding: 5px 10px;
+      margin-bottom: 20px;
+      background: var(--paper2);
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 400;
+      text-transform: uppercase;
+      font-size: clamp(64px, 13.5vw, 158px);
+      line-height: 0.82;
+      letter-spacing: -0.005em;
+    }
+    h1 .line { display: block; }
+    h1 .outline {
+      color: transparent;
+      -webkit-text-stroke: 3px var(--ink);
+    }
+    h1 .dot { color: var(--accent); }
+    .lede {
+      margin: 26px 0 0;
+      max-width: 560px;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--muted);
+      border-left: 5px solid var(--accent);
+      padding-left: 14px;
+    }
+    .lede strong { color: var(--ink); }
+
+    /* ---- SON SORGULAR ---- */
+    .history {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+    .history[hidden] { display: none; }
+    .history-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      border: 2px solid var(--ink);
+      background: var(--paper2);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      cursor: pointer;
+      text-transform: lowercase;
+    }
+    .chip:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .chip:active { transform: translate(1px, 1px); }
+    .link-btn {
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 4px;
+    }
+    .link-btn:hover { color: var(--accent); }
+
+    /* ---- SEKMELER ---- */
+    .tabs {
+      display: flex;
+      margin-top: 30px;
+      border: 4px solid var(--ink);
+      background: var(--paper2);
+      box-shadow: 8px 8px 0 var(--ink);
+    }
+    .tab {
+      flex: 1 1 0;
+      min-width: 0;
+      border: 0;
+      border-right: 3px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: clamp(15px, 3.4vw, 26px);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 12px 6px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab:last-child { border-right: 0; }
+    .tab:hover { background: var(--accent); color: #fff; }
+    .tab.active { background: var(--ink); color: var(--paper); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* ---- FORM ---- */
+    .panel form {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      margin-top: 24px;
+      border: 4px solid var(--ink);
+      background: var(--paper2);
+      box-shadow: 12px 12px 0 var(--ink);
+    }
+    .field {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      padding: 0 18px;
+    }
+    .field span {
+      font-family: var(--display);
+      font-size: 30px;
+      color: var(--accent);
+      margin-right: 10px;
+      line-height: 1;
+      transform: translateY(2px);
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: clamp(24px, 4vw, 36px);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      padding: 18px 0;
+      width: 100%;
+    }
+    input::placeholder { color: var(--placeholder); }
+    .go-btn {
+      flex: 0 0 auto;
+      border: 0;
+      border-left: 4px solid var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--display);
+      font-size: 28px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0 28px;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+      white-space: nowrap;
+    }
+    .go-btn:hover { background: var(--accent); color: #fff; }
+    .go-btn:active { transform: translate(2px, 2px); }
+    .go-btn:disabled { background: #6b6458; cursor: wait; }
+
+    /* Karşılaştırma formu */
+    .compare-form .field + .field { border-left: 4px solid var(--ink); }
+    .compare-form input { font-size: clamp(20px, 3vw, 28px); }
+
+    /* Toplu sorgu formu */
+    .bulk-form { flex-direction: column; }
+    .bulk-form textarea {
+      width: 100%;
+      min-height: 132px;
+      border: 0;
+      outline: 0;
+      resize: vertical;
+      background: var(--paper2);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 16px;
+      line-height: 1.6;
+      padding: 16px 18px;
+    }
+    .bulk-form textarea::placeholder { color: var(--placeholder); }
+    .bulk-side {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 4px solid var(--ink);
+      flex-wrap: wrap;
+    }
+    .bulk-hint {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 8px 16px;
+    }
+    .bulk-side .go-btn { padding: 12px 24px; }
+
+    /* ---- HATA ---- */
+    .error {
+      display: none;
+      margin-top: 26px;
+      border: 3px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 14px 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      box-shadow: 8px 8px 0 var(--ink);
+    }
+    .error.show { display: block; }
+
+    /* ---- SONUÇ DOSYASI ---- */
+    #result { display: none; margin-top: 46px; position: relative; }
+    #result.show { display: block; animation: slap 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+    @keyframes slap { from { opacity: 0; transform: translateY(18px) rotate(-0.6deg); } to { opacity: 1; transform: none; } }
+
+    .print-head {
+      display: none;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      border-bottom: 3px solid #111;
+      padding-bottom: 8px;
+      color: #111;
+    }
+
+    .dossier {
+      position: relative;
+      border: 4px solid var(--ink);
+      background: var(--paper2);
+      box-shadow: 14px 14px 0 var(--ink);
+    }
+    .dossier-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 14px 20px 12px;
+      border-bottom: 4px solid var(--ink);
+    }
+    .dossier-head .tag {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #a9a090;
+      display: block;
+      margin-bottom: 2px;
+    }
+    [data-theme="dark"] .dossier-head .tag { color: #6a6255; }
+    .domain-name {
+      font-family: var(--display);
+      font-size: clamp(26px, 4.6vw, 44px);
+      letter-spacing: 0.03em;
+      line-height: 1;
+      word-break: break-all;
+      text-transform: uppercase;
+    }
+
+    /* Damga (durum etiketi) */
+    .badge {
+      flex: 0 0 auto;
+      display: inline-block;
+      font-family: var(--display);
+      font-size: clamp(18px, 2.6vw, 26px);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 7px 14px 5px;
+      border: 3px solid var(--paper);
+      color: var(--paper);
+      transform: rotate(-4deg);
+      background: transparent;
+      position: relative;
+      top: -2px;
+    }
+    .badge.ok { color: #c8ff3d; border-color: #c8ff3d; }
+    .badge.warn { color: #ffb000; border-color: #ffb000; }
+    .badge.bad { color: #fff; border-color: var(--accent); background: var(--accent); }
+    [data-theme="dark"] .badge.ok { color: var(--ok); border-color: var(--ok); }
+    [data-theme="dark"] .badge.warn { color: var(--warn); border-color: var(--warn); }
+
+    /* Büyük gün sayısı */
+    .hero {
+      padding: 26px 24px 22px;
+      border-bottom: 4px solid var(--ink);
+      background:
+        radial-gradient(circle at 100% 0, rgba(255, 59, 0, 0.12), transparent 46%),
+        var(--paper2);
+    }
+    .hero-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .hero-value {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: clamp(96px, 23vw, 220px);
+      line-height: 0.84;
+      letter-spacing: -0.01em;
+      color: var(--accent);
+      margin: 10px 0 6px;
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0 14px;
+      text-shadow: 6px 6px 0 var(--ink);
+      word-break: break-word;
+    }
+    .hero-value small {
+      font-size: clamp(26px, 5vw, 48px);
+      color: var(--ink);
+      text-shadow: none;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .hero-sub {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 520px;
+      margin-bottom: 12px;
+    }
+    .hero-live {
+      display: inline-block;
+      margin: 0 0 20px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      padding: 6px 10px;
+    }
+    .hero-live[hidden] { display: none; }
+    .hero-live b { color: var(--accent); }
+
+    /* Cetvel biçimli ilerleme çubuğu */
+    .bar-wrap { margin-top: 8px; }
+    .ruler {
+      position: relative;
+      height: 34px;
+      border: 3px solid var(--ink);
+      background:
+        repeating-linear-gradient(90deg, transparent 0 26px, var(--line) 26px 28px),
+        var(--paper);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0;
+      background:
+        repeating-linear-gradient(135deg, var(--accent) 0 8px, #d42f00 8px 16px);
+      border-right: 3px solid var(--ink);
+      transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .bar-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Fiş satırları */
+    .rows { display: grid; grid-template-columns: 1fr 1fr; }
+    .row {
+      padding: 20px 22px 18px;
+      border-bottom: 2px dashed var(--line);
+      position: relative;
+    }
+    .row:nth-child(odd) { border-right: 2px dashed var(--line); }
+    .row:nth-last-child(-n + 2) { border-bottom: 0; }
+    .row .no {
+      position: absolute;
+      top: 18px;
+      right: 20px;
+      font-family: var(--display);
+      font-size: 42px;
+      line-height: 1;
+      color: transparent;
+      -webkit-text-stroke: 1.5px var(--line2);
+    }
+    .row .label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .row .value {
+      font-family: var(--display);
+      font-size: clamp(22px, 3vw, 30px);
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      word-break: break-word;
+      padding-right: 44px;
+    }
+    .row .hint {
+      margin-top: 6px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    /* Sonuç eylemleri */
+    .actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 24px; }
+    .action-btn {
+      border: 3px solid var(--ink);
+      background: var(--paper2);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 11px 16px;
+      cursor: pointer;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+    .action-btn:hover { background: var(--ink); color: var(--paper); }
+    .action-btn:active { transform: translate(2px, 2px); box-shadow: 3px 3px 0 var(--ink); }
+    .action-btn:disabled { opacity: 0.6; cursor: default; }
+
+    /* ---- MÜSAİTLİK PANELİ ---- */
+    .avail {
+      display: none;
+      margin-top: 34px;
+      border: 4px solid var(--ink);
+      background: var(--paper2);
+      box-shadow: 10px 10px 0 var(--ink);
+    }
+    .avail.show { display: block; animation: slap 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+    .avail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 12px 18px;
+    }
+    .avail-kicker {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #a9a090;
+      display: block;
+      margin-bottom: 2px;
+    }
+    [data-theme="dark"] .avail-kicker { color: #6a6255; }
+    .avail-title {
+      font-family: var(--display);
+      font-size: clamp(20px, 3vw, 28px);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+    }
+    .avail-note {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .avail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+    .avail-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 2px dashed var(--line);
+      border-right: 2px dashed var(--line);
+    }
+    .avail-domain {
+      font-family: var(--display);
+      font-size: 20px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      word-break: break-all;
+    }
+    .avail-state {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 3px 6px;
+      border: 2px solid var(--ink);
+      white-space: nowrap;
+    }
+    .avail-item.free .avail-state { background: #c8ff3d; color: #111; border-color: #111; }
+    .avail-item.taken .avail-state { background: var(--ink); color: var(--paper); }
+    .avail-item.unknown .avail-state { color: var(--muted); border-color: var(--muted); }
+
+    /* ---- KARŞILAŞTIRMA ---- */
+    .cmp-result { display: none; margin-top: 40px; }
+    .cmp-result.show { display: block; animation: slap 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+    .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .cmp-card {
+      border: 4px solid var(--ink);
+      background: var(--paper2);
+      box-shadow: 10px 10px 0 var(--ink);
+      padding: 20px;
+      min-width: 0;
+    }
+    .cmp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      border-bottom: 3px solid var(--ink);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .cmp-domain {
+      font-family: var(--display);
+      font-size: clamp(22px, 3.2vw, 32px);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      word-break: break-all;
+      line-height: 1;
+    }
+    .cmp-card .badge { font-size: 18px; padding: 4px 8px 3px; transform: rotate(-3deg); position: static; }
+    .cmp-card .badge.ok { color: var(--ok); border-color: var(--ok); }
+    .cmp-card .badge.warn { color: var(--warn); border-color: var(--warn); }
+    .cmp-days {
+      font-family: var(--display);
+      font-size: clamp(56px, 10vw, 96px);
+      line-height: 0.9;
+      color: var(--accent);
+      text-shadow: 4px 4px 0 var(--ink);
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .cmp-days small {
+      font-size: 20px;
+      color: var(--ink);
+      text-shadow: none;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .cmp-line { font-size: 13px; line-height: 1.7; color: var(--muted); }
+    .cmp-line b { color: var(--ink); letter-spacing: 0.06em; text-transform: uppercase; font-size: 11px; }
+    .verdict {
+      margin-top: 24px;
+      border: 3px solid var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--display);
+      font-size: clamp(20px, 3vw, 30px);
+      letter-spacing: 0.03em;
+      padding: 14px 18px;
+      text-transform: uppercase;
+      box-shadow: 8px 8px 0 var(--accent);
+    }
+
+    /* ---- TOPLU SORGU TABLOSU ---- */
+    .bulk-summary {
+      margin-top: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .table-wrap {
+      margin-top: 14px;
+      border: 4px solid var(--ink);
+      background: var(--paper2);
+      box-shadow: 10px 10px 0 var(--ink);
+      overflow-x: auto;
+    }
+    .table-wrap[hidden] { display: none; }
+    .bulk-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .bulk-table th {
+      background: var(--ink);
+      color: var(--paper);
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 11px 14px;
+      white-space: nowrap;
+    }
+    .bulk-table td { padding: 12px 14px; border-bottom: 2px dashed var(--line); vertical-align: middle; white-space: nowrap; }
+    .bulk-table tbody tr:last-child td { border-bottom: 0; }
+    .bulk-table td.dom {
+      font-family: var(--display);
+      font-size: 19px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .bulk-table tr.clickable { cursor: pointer; }
+    .bulk-table tr.clickable:hover td { background: rgba(255, 59, 0, 0.14); }
+    .bulk-table td.muted { color: var(--muted); font-size: 12px; white-space: normal; }
+    .pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border: 2px solid var(--ink);
+      white-space: nowrap;
+    }
+    .pill.ok { border-color: var(--ok); color: var(--ok); }
+    .pill.warn { border-color: var(--warn); color: var(--warn); }
+    .pill.bad { border-color: var(--accent); color: #fff; background: var(--accent); }
+
+    /* Alt yazı */
+    footer {
+      max-width: 980px;
+      margin: 50px auto 0;
+      padding: 22px 22px 0;
+      border-top: 4px solid var(--ink);
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      line-height: 1.7;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    footer b { color: var(--ink); }
+
+    @media (max-width: 680px) {
+      .sheet { padding: 0 14px; }
+      .masthead { padding-top: 20px; }
+      h1 .outline { -webkit-text-stroke-width: 2px; }
+      .panel form { flex-direction: column; box-shadow: 8px 8px 0 var(--ink); }
+      .panel form .field + .field { border-left: 0; border-top: 4px solid var(--ink); }
+      .go-btn { border-left: 0; border-top: 4px solid var(--ink); padding: 14px; }
+      .bulk-side .go-btn { border-top: 4px solid var(--ink); flex: 1 1 100%; }
+      .dossier, .avail, .cmp-card, .table-wrap { box-shadow: 8px 8px 0 var(--ink); }
+      .dossier-head { flex-direction: column; align-items: flex-start; }
+      .badge { position: static; transform: rotate(-2deg); }
+      .rows { grid-template-columns: 1fr; }
+      .row:nth-child(odd) { border-right: 0; }
+      .row:nth-last-child(-n + 2) { border-bottom: 2px dashed var(--line); }
+      .row:last-child { border-bottom: 0; }
+      .hero { padding: 22px 16px 18px; }
+      .hero-value { text-shadow: 4px 4px 0 var(--ink); }
+      .cmp-grid { grid-template-columns: 1fr; }
+      .avail-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 430px) {
+      .tabs { flex-direction: column; }
+      .tab { border-right: 0; border-bottom: 3px solid var(--ink); }
+      .tab:last-child { border-bottom: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ticker-track { animation: none; }
+      #result.show, .avail.show, .cmp-result.show { animation: none; }
+    }
+    @media print {
+      @page { size: A4; margin: 14mm; }
+      .ticker, .topbar, .masthead, .tabs, .history, footer, .actions,
+      .panel form, .error, .avail, #panel-compare, #panel-bulk { display: none !important; }
+      * { animation: none !important; }
+      body { background: #fff !important; padding: 0; }
+      .sheet { max-width: none; padding: 0; }
+      .dossier { box-shadow: none; }
+      #result { display: none; }
+      #result.show { display: block !important; margin-top: 0; opacity: 1 !important; transform: none !important; }
+      .print-head { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      DOMAIN SORGU <b>✦</b> KAYIT SÜRESİ <b>✦</b> KALAN GÜN <b>✦</b> BİTİŞ TARİHİ <b>✦</b> RDAP / WHOIS <b>✦</b> KAYIT FİŞİ <b>✦</b>
+      DOMAIN SORGU <b>✦</b> KAYIT SÜRESİ <b>✦</b> KALAN GÜN <b>✦</b> BİTİŞ TARİHİ <b>✦</b> RDAP / WHOIS <b>✦</b> KAYIT FİŞİ <b>✦</b>
+    </div>
+  </div>
+
+  <main class="sheet">
+    <div class="topbar">
+      <span class="brand">Kayıt Kontrol Fişi — No. 001</span>
+      <button id="themeBtn" class="tool-btn" type="button">Koyu tema</button>
+    </div>
+
+    <header class="masthead">
+      <div class="kicker">Domain Süre Sorgu</div>
+      <h1>
+        <span class="line">Domain</span>
+        <span class="line"><span class="outline">Süre</span> Sorgu<span class="dot">.</span></span>
+      </h1>
+      <p class="lede">
+        Bir alan adının <strong>ne kadar süreyle satın alındığını</strong>, ekstra satın alma yapılmazsa
+        <strong>kaç gün daha kullanılabileceğini</strong> ve <strong>bitiş tarihini</strong> gösterir.
+      </p>
+    </header>
+
+    <section id="historyWrap" class="history" hidden>
+      <span class="history-title">Son sorgular</span>
+      <div id="historyList" class="chips"></div>
+      <button id="historyClear" class="link-btn" type="button">Temizle</button>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-mode="single" type="button" role="tab">Tek sorgu</button>
+      <button class="tab" data-mode="compare" type="button" role="tab">Karşılaştır</button>
+      <button class="tab" data-mode="bulk" type="button" role="tab">Toplu sorgu</button>
+    </nav>
+
+    <!-- ================= TEK SORGU ================= -->
+    <section id="panel-single" class="panel active">
+      <form id="form" autocomplete="off">
+        <label class="field" for="domainInput">
+          <span>&gt;</span>
+          <input id="domainInput" type="text" placeholder="example.com" aria-label="Alan adı" spellcheck="false" />
+        </label>
+        <button id="submitBtn" class="go-btn" type="submit">Sorgula →</button>
+      </form>
+
+      <div id="error" class="error" role="alert"></div>
+
+      <section id="result" aria-live="polite">
+        <div class="print-head">Domain Süre Sorgu — Kayıt Fişi · <span id="pDate"></span></div>
+        <div class="dossier">
+          <div class="dossier-head">
+            <div>
+              <span class="tag">Alan adı</span>
+              <div class="domain-name" id="rDomain"></div>
+            </div>
+            <span class="badge ok" id="rBadge"></span>
+          </div>
+
+          <div class="hero">
+            <div class="hero-label" id="rHeroLabel">Ekstra satın alma yapılmazsa kalan kullanım süresi</div>
+            <div class="hero-value" id="rDays"></div>
+            <div class="hero-sub" id="rHeroSub"></div>
+            <div class="hero-live" id="rLive" hidden></div>
+            <div class="bar-wrap" id="rBarWrap">
+              <div class="ruler"><div class="bar-fill" id="rBarFill"></div></div>
+              <div class="bar-labels">
+                <span id="rBarLeft"></span>
+                <span id="rBarRight"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rows">
+            <div class="row">
+              <span class="no">01</span>
+              <div class="label">Bitiş tarihi</div>
+              <div class="value" id="rExpires"></div>
+              <div class="hint" id="rExpiresHint"></div>
+            </div>
+            <div class="row">
+              <span class="no">02</span>
+              <div class="label">Satın alınan toplam süre</div>
+              <div class="value" id="rTotal"></div>
+              <div class="hint" id="rTotalHint"></div>
+            </div>
+            <div class="row">
+              <span class="no">03</span>
+              <div class="label">İlk kayıt tarihi</div>
+              <div class="value" id="rCreated"></div>
+              <div class="hint" id="rCreatedHint"></div>
+            </div>
+            <div class="row">
+              <span class="no">04</span>
+              <div class="label">Kayıt firması</div>
+              <div class="value" id="rRegistrar"></div>
+              <div class="hint" id="rRegistrarHint"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="copyBtn" class="action-btn" type="button">Sonucu kopyala</button>
+          <button id="printBtn" class="action-btn" type="button">PDF olarak kaydet</button>
+        </div>
+      </section>
+
+      <section id="avail" class="avail" aria-live="polite">
+        <div class="avail-head">
+          <div>
+            <span class="avail-kicker">Alan adı kontrolü</span>
+            <div class="avail-title" id="availTitle"></div>
+          </div>
+          <span class="avail-note" id="availNote"></span>
+        </div>
+        <div class="avail-grid" id="availGrid"></div>
+      </section>
+    </section>
+
+    <!-- ================= KARŞILAŞTIR ================= -->
+    <section id="panel-compare" class="panel">
+      <form id="compareForm" class="compare-form" autocomplete="off">
+        <label class="field" for="cmpA">
+          <span>A</span>
+          <input id="cmpA" type="text" placeholder="example.com" aria-label="Birinci alan adı" spellcheck="false" />
+        </label>
+        <label class="field" for="cmpB">
+          <span>B</span>
+          <input id="cmpB" type="text" placeholder="example.org" aria-label="İkinci alan adı" spellcheck="false" />
+        </label>
+        <button id="cmpBtn" class="go-btn" type="submit">Karşılaştır →</button>
+      </form>
+      <div id="cmpError" class="error" role="alert"></div>
+      <section id="cmpResult" class="cmp-result" aria-live="polite"></section>
+    </section>
+
+    <!-- ================= TOPLU SORGU ================= -->
+    <section id="panel-bulk" class="panel">
+      <form id="bulkForm" class="bulk-form" autocomplete="off">
+        <textarea id="bulkInput" placeholder="example.com&#10;example.org&#10;example.net" aria-label="Alan adları" spellcheck="false"></textarea>
+        <div class="bulk-side">
+          <span class="bulk-hint">Her satıra bir alan adı. En fazla 25 adet.</span>
+          <button id="bulkBtn" class="go-btn" type="submit">Tümünü sorgula →</button>
+        </div>
+      </form>
+      <div id="bulkError" class="error" role="alert"></div>
+      <div id="bulkSummary" class="bulk-summary"></div>
+      <div class="table-wrap" id="bulkTableWrap" hidden>
+        <table class="bulk-table">
+          <thead>
+            <tr>
+              <th>Alan adı</th>
+              <th>Kalan gün</th>
+              <th>Bitiş</th>
+              <th>Toplam süre</th>
+              <th>Durum</th>
+            </tr>
+          </thead>
+          <tbody id="bulkBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span><b>Kaynak:</b> RDAP / WHOIS kayıtları — bilgilendirme amaçlıdır.</span>
+    <span>Kesin bilgi için <b>kayıt firmanıza</b> danışın.</span>
+  </footer>
+
+  <script>
+    const DAY = 24 * 60 * 60 * 1000;
+    const $ = (id) => document.getElementById(id);
+    const form = $('form');
+    const input = $('domainInput');
+    const btn = $('submitBtn');
+    const errorBox = $('error');
+    const resultBox = $('result');
+
+    const dateFmt = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+    const numFmt = new Intl.NumberFormat('tr-TR');
+    const pad = (n) => String(n).padStart(2, '0');
+
+    let current = null;
+    let liveTimer = null;
+
+    function fmtDate(iso) {
+      return iso ? dateFmt.format(new Date(iso)) : '—';
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // İki tarih arasındaki takvim farkı: yıl, ay ve gün.
+    function calendarDiff(fromIso, toIso) {
+      const from = new Date(fromIso);
+      const to = new Date(toIso);
+      let years = to.getUTCFullYear() - from.getUTCFullYear();
+      let anchor = new Date(Date.UTC(from.getUTCFullYear() + years, from.getUTCMonth(), from.getUTCDate()));
+      if (anchor > to) {
+        years--;
+        anchor = new Date(Date.UTC(from.getUTCFullYear() + years, from.getUTCMonth(), from.getUTCDate()));
+      }
+      const rest = Math.round((to - anchor) / DAY);
+      const months = Math.floor(rest / 30.44);
+      const days = Math.round(rest - months * 30.44);
+      return { years, months, days };
+    }
+
+    function humanSpan(a) {
+      const parts = [];
+      if (a.years > 0) parts.push(`${numFmt.format(a.years)} yıl`);
+      if (a.months > 0) parts.push(`${a.months} ay`);
+      if (a.days > 0 || parts.length === 0) parts.push(`${a.days} gün`);
+      return parts.join(' ');
+    }
+
+    function totalSpanOf(data) {
+      if (!data.createdAt || !data.expiresAt) return '—';
+      return humanSpan(calendarDiff(data.createdAt, data.expiresAt));
+    }
+
+    function daysText(data) {
+      if (data.expiresAt === null) return '—';
+      if (data.expired) return `−${numFmt.format(Math.abs(data.daysRemaining))}`;
+      return numFmt.format(data.daysRemaining);
+    }
+
+    function statusOf(data) {
+      if (!data.expiresAt) return { cls: 'bad', text: 'Bitiş tarihi yok' };
+      if (data.expired) return { cls: 'bad', text: 'Süresi dolmuş' };
+      if (data.daysRemaining === 0) return { cls: 'bad', text: 'Bugün bitiyor' };
+      if (data.daysRemaining <= 30) return { cls: 'warn', text: 'Yakında bitiyor' };
+      return { cls: 'ok', text: 'Aktif' };
+    }
+
+    /* ---------------- TEMA ---------------- */
+    const TKEY = 'ds_theme';
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+      $('themeBtn').textContent = t === 'dark' ? 'Açık tema' : 'Koyu tema';
+    }
+    applyTheme(localStorage.getItem(TKEY) === 'dark' ? 'dark' : 'light');
+    $('themeBtn').addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try { localStorage.setItem(TKEY, next); } catch {}
+    });
+
+    /* ---------------- SEKMELER ---------------- */
+    function switchMode(mode) {
+      document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.mode === mode));
+      document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + mode));
+    }
+    document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => switchMode(t.dataset.mode)));
+
+    /* ---------------- SON SORGULAR ---------------- */
+    const HKEY = 'ds_history';
+    function getHistory() {
+      try {
+        const h = JSON.parse(localStorage.getItem(HKEY));
+        return Array.isArray(h) ? h : [];
+      } catch { return []; }
+    }
+    function addHistory(domain) {
+      if (!domain) return;
+      let h = getHistory().filter((x) => x !== domain);
+      h.unshift(domain);
+      h = h.slice(0, 8);
+      try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch {}
+      renderHistory();
+    }
+    function renderHistory() {
+      const h = getHistory();
+      $('historyWrap').hidden = h.length === 0;
+      $('historyList').innerHTML = h
+        .map((d) => `<button type="button" class="chip" data-domain="${escapeHtml(d)}">${escapeHtml(d)}</button>`)
+        .join('');
+    }
+    $('historyList').addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      switchMode('single');
+      input.value = chip.dataset.domain;
+      form.requestSubmit();
+    });
+    $('historyClear').addEventListener('click', () => {
+      try { localStorage.removeItem(HKEY); } catch {}
+      renderHistory();
+    });
+    renderHistory();
+
+    /* ---------------- BİLDİRİM ---------------- */
+    const NKEY = 'ds_notified';
+    function notifyIfNeeded(data) {
+      if (!data || !data.expiresAt || data.expired) return;
+      if (data.daysRemaining > 30) return;
+      const today = new Date().toISOString().slice(0, 10);
+      let map = {};
+      try { map = JSON.parse(localStorage.getItem(NKEY)) || {}; } catch {}
+      if (map[data.domain] === today) return;
+      const title = 'Alan adı yakında bitiyor';
+      const body = `${data.domain} — ${numFmt.format(data.daysRemaining)} gün kaldı (${fmtDate(data.expiresAt)})`;
+      const mark = () => {
+        map[data.domain] = today;
+        try { localStorage.setItem(NKEY, JSON.stringify(map)); } catch {}
+      };
+      // Masaüstü uygulaması: bildirimi ana süreç gösterir.
+      if (window.desktop && typeof window.desktop.notify === 'function') {
+        window.desktop.notify({ title, body })
+          .then((r) => { if (r && r.ok) mark(); })
+          .catch(() => {});
+        return;
+      }
+      // Web tarayıcısı: tarayıcı bildirimi.
+      if (!('Notification' in window)) return;
+      const show = () => {
+        try {
+          new Notification(title, { body, icon: '/assets/icon.png' });
+          mark();
+        } catch {}
+      };
+      if (Notification.permission === 'granted') show();
+      else if (Notification.permission !== 'denied') {
+        Notification.requestPermission().then((p) => { if (p === 'granted') show(); }).catch(() => {});
+      }
+    }
+
+    /* ---------------- API ---------------- */
+    async function lookupDomain(domain) {
+      const res = await fetch('/api/lookup?domain=' + encodeURIComponent(domain));
+      let data = {};
+      try { data = await res.json(); } catch {}
+      if (!res.ok) {
+        const err = new Error(data.error || 'Sorgulama başarısız oldu.');
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    }
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.classList.add('show');
+      resultBox.classList.remove('show');
+      $('rLive').hidden = true;
+    }
+
+    /* ---------------- CANLI SAYAÇ ---------------- */
+    function startLive(data) {
+      current = data;
+      clearInterval(liveTimer);
+      const el = $('rLive');
+      const tick = () => {
+        if (!data.expiresAt) { el.hidden = true; return; }
+        const ms = new Date(data.expiresAt) - Date.now();
+        if (ms <= 0) { el.hidden = false; el.textContent = 'Süre doldu'; return; }
+        const d = Math.floor(ms / DAY);
+        const h = Math.floor((ms % DAY) / 3600000);
+        const m = Math.floor((ms % 3600000) / 60000);
+        const s = Math.floor((ms % 60000) / 1000);
+        el.hidden = false;
+        el.innerHTML = `<b>Canlı:</b> bitişe ${numFmt.format(d)} gün ${pad(h)}:${pad(m)}:${pad(s)}`;
+      };
+      tick();
+      liveTimer = setInterval(tick, 1000);
+    }
+
+    /* ---------------- TEK SORGU ---------------- */
+    function render(data) {
+      errorBox.classList.remove('show');
+      resultBox.classList.add('show');
+      $('pDate').textContent = fmtDate(new Date().toISOString());
+
+      $('rDomain').textContent = data.domain;
+      const badge = $('rBadge');
+      const heroLabel = $('rHeroLabel');
+      const daysEl = $('rDays');
+      const heroSub = $('rHeroSub');
+      const st = statusOf(data);
+      badge.className = 'badge ' + st.cls;
+      badge.textContent = st.text;
+
+      if (data.expiresAt === null) {
+        heroLabel.textContent = 'Kalan kullanım süresi';
+        daysEl.innerHTML = '—';
+        heroSub.textContent = 'Kayıt kaydında bitiş tarihi bulunamadı.';
+        $('rBarWrap').style.display = 'none';
+      } else if (data.expired) {
+        heroLabel.textContent = 'Kullanım süresi doldu';
+        daysEl.innerHTML = `${numFmt.format(Math.abs(data.daysRemaining))}<small>gün önce</small>`;
+        heroSub.textContent = 'Alan adının süresi ekstra yenileme yapılmadan sona erdi.';
+      } else if (data.daysRemaining === 0) {
+        heroLabel.textContent = 'Ekstra satın alma yapılmazsa kalan kullanım süresi';
+        daysEl.innerHTML = `0<small>gün</small>`;
+        heroSub.textContent = 'Alan adının süresi bugün sona eriyor.';
+      } else {
+        const warn = data.daysRemaining <= 30;
+        heroLabel.textContent = 'Ekstra satın alma yapılmazsa kalan kullanım süresi';
+        daysEl.innerHTML = `${numFmt.format(data.daysRemaining)}<small>gün</small>`;
+        heroSub.textContent = warn
+          ? 'Süre çok az kaldı. Alan adını yenilemeyi düşünün.'
+          : 'Alan adı ekstra satın alma olmadan bu kadar gün daha kullanılabilir.';
+      }
+
+      startLive(data);
+
+      // Bitiş tarihi
+      $('rExpires').textContent = fmtDate(data.expiresAt);
+      $('rExpiresHint').textContent = data.expiresAt
+        ? new Intl.DateTimeFormat('tr-TR', { weekday: 'long' }).format(new Date(data.expiresAt))
+        : '';
+
+      // Satın alınan toplam süre (ilk kayıttan bitişe)
+      if (data.createdAt && data.expiresAt) {
+        $('rTotal').textContent = totalSpanOf(data);
+        $('rTotalHint').textContent = `Toplam ${numFmt.format(data.totalDays)} gün`;
+      } else {
+        $('rTotal').textContent = '—';
+        $('rTotalHint').textContent = 'Hesaplamak için ilk kayıt tarihi gerekli.';
+      }
+
+      // İlk kayıt tarihi
+      $('rCreated').textContent = fmtDate(data.createdAt);
+      if (data.createdAt) {
+        const elapsedFromStart = Math.max(0, Math.round((Date.now() - new Date(data.createdAt)) / DAY));
+        $('rCreatedHint').textContent = `Bugüne kadar ${numFmt.format(elapsedFromStart)} gün geçti`;
+      } else {
+        $('rCreatedHint').textContent = '';
+      }
+
+      // Kayıt firması
+      $('rRegistrar').textContent = data.registrar || 'Belirtilmemiş';
+      const statuses = (data.statuses || []).slice(0, 3).join(', ');
+      $('rRegistrarHint').textContent = statuses ? `Durum: ${statuses}` : '';
+
+      // İlerleme çubuğu
+      if (data.progress !== null && data.createdAt && data.expiresAt) {
+        $('rBarWrap').style.display = 'block';
+        const pct = Math.max(0, Math.min(100, Math.round(data.progress * 1000) / 10));
+        const fill = $('rBarFill');
+        fill.style.width = '0%';
+        requestAnimationFrame(() => { fill.style.width = pct + '%'; });
+        $('rBarLeft').textContent = `Başlangıç: ${fmtDate(data.createdAt)}`;
+        $('rBarRight').textContent = `Bitiş: ${fmtDate(data.expiresAt)} (%${pct} tamamlandı)`;
+      } else {
+        $('rBarWrap').style.display = 'none';
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const value = input.value.trim();
+      if (!value) {
+        showError('Lütfen bir alan adı girin.');
+        return;
+      }
+      hideAvail();
+      btn.disabled = true;
+      btn.textContent = 'Sorgulanıyor…';
+      errorBox.classList.remove('show');
+      try {
+        const data = await lookupDomain(value);
+        render(data);
+        addHistory(data.domain);
+        notifyIfNeeded(data);
+      } catch (err) {
+        showError(err.message || 'Sorgulama sırasında bir hata oluştu.');
+        if (err.status === 404) checkAvailability(value);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sorgula →';
+      }
+    });
+
+    /* ---------------- KOPYALA / PDF ---------------- */
+    $('copyBtn').addEventListener('click', async () => {
+      if (!current) return;
+      const d = current;
+      const st = statusOf(d);
+      const lines = [
+        'DOMAIN SORGU — KAYIT FİŞİ',
+        `Alan adı: ${d.domain}`,
+        `Durum: ${st.text}`,
+        d.expiresAt === null
+          ? 'Kalan gün: —'
+          : d.expired
+            ? `Kalan gün: süresi ${numFmt.format(Math.abs(d.daysRemaining))} gün önce doldu`
+            : `Kalan gün: ${numFmt.format(d.daysRemaining)} gün`,
+        `Bitiş tarihi: ${fmtDate(d.expiresAt)}`,
+        d.createdAt && d.expiresAt
+          ? `Satın alınan toplam süre: ${totalSpanOf(d)} (${numFmt.format(d.totalDays)} gün)`
+          : 'Satın alınan toplam süre: —',
+        `İlk kayıt tarihi: ${fmtDate(d.createdAt)}`,
+        `Kayıt firması: ${d.registrar || 'Belirtilmemiş'}`,
+      ];
+      const text = lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch {}
+        ta.remove();
+      }
+      const b = $('copyBtn');
+      b.textContent = 'Kopyalandı ✓';
+      b.disabled = true;
+      setTimeout(() => { b.textContent = 'Sonucu kopyala'; b.disabled = false; }, 1500);
+    });
+    $('printBtn').addEventListener('click', async () => {
+      // Web sürümünde tarayıcının yazdırma penceresi açılır.
+      if (!(window.desktop && typeof window.desktop.savePdf === 'function')) {
+        window.print();
+        return;
+      }
+      if (!current) return;
+      const b = $('printBtn');
+      b.disabled = true;
+      b.textContent = 'Kaydediliyor…';
+      try {
+        const res = await window.desktop.savePdf({ defaultName: current.domain });
+        if (res && res.saved) {
+          b.textContent = 'Kaydedildi ✓';
+          setTimeout(() => { b.textContent = 'PDF olarak kaydet'; b.disabled = false; }, 2000);
+        } else {
+          b.textContent = 'PDF olarak kaydet';
+          b.disabled = false;
+        }
+      } catch (err) {
+        b.textContent = 'PDF kaydedilemedi';
+        setTimeout(() => { b.textContent = 'PDF olarak kaydet'; b.disabled = false; }, 2200);
+      }
+    });
+
+    /* ---------------- MÜSAİTLİK KONTROLÜ ---------------- */
+    function baseLabel(value) {
+      let s = value.trim().toLowerCase().replace(/^[a-z]+:\/\//, '').split(/[/?#]/)[0].replace(/\.+$/, '');
+      const parts = s.split('.');
+      return parts.length > 1 ? parts[0] : s;
+    }
+    function hideAvail() {
+      $('avail').classList.remove('show');
+    }
+    async function checkAvailability(value) {
+      const label = baseLabel(value);
+      const box = $('avail');
+      box.classList.add('show');
+      $('availTitle').textContent = `"${label}" için diğer uzantılar kontrol ediliyor…`;
+      $('availNote').textContent = '';
+      $('availGrid').innerHTML = '';
+      try {
+        const res = await fetch('/api/availability?name=' + encodeURIComponent(label));
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Kontrol yapılamadı.');
+        const free = data.results.filter((r) => r.status === 'free');
+        $('availTitle').textContent = `"${label}" şu an boşta. Müsait uzantılar:`;
+        $('availNote').textContent = free.length ? `${free.length} uzantı müsait` : 'Müsait uzantı yok';
+        $('availGrid').innerHTML = data.results
+          .map((r) => {
+            const state = r.status === 'free' ? 'MÜSAİT' : r.status === 'taken' ? 'ALINMIŞ' : 'BİLİNMİYOR';
+            return `<div class="avail-item ${r.status}">
+              <span class="avail-domain">${escapeHtml(r.domain)}</span>
+              <span class="avail-state">${state}</span>
+            </div>`;
+          })
+          .join('');
+      } catch (err) {
+        $('availTitle').textContent = err.message || 'Kontrol yapılamadı.';
+      }
+    }
+
+    /* ---------------- KARŞILAŞTIR ---------------- */
+    function pmCard(d) {
+      const st = statusOf(d);
+      return `<div class="cmp-card">
+        <div class="cmp-top">
+          <span class="cmp-domain">${escapeHtml(d.domain)}</span>
+          <span class="badge ${st.cls}">${st.text}</span>
+        </div>
+        <div class="cmp-days">${daysText(d)}<small>gün</small></div>
+        <div class="cmp-line"><b>Bitiş:</b> ${fmtDate(d.expiresAt)}</div>
+        <div class="cmp-line"><b>Toplam süre:</b> ${totalSpanOf(d)}</div>
+        <div class="cmp-line"><b>Kayıt firması:</b> ${escapeHtml(d.registrar || 'Belirtilmemiş')}</div>
+      </div>`;
+    }
+    function renderCompare(a, b) {
+      let verdict;
+      if (a.daysRemaining != null && b.daysRemaining != null) {
+        const diff = a.daysRemaining - b.daysRemaining;
+        if (diff === 0) verdict = `${a.domain} ve ${b.domain} aynı gün bitiyor.`;
+        else if (diff < 0) verdict = `${a.domain}, ${b.domain}'den ${numFmt.format(-diff)} gün önce bitiyor.`;
+        else verdict = `${b.domain}, ${a.domain}'dan ${numFmt.format(diff)} gün önce bitiyor.`;
+      } else {
+        verdict = 'Bitiş tarihi eksik olduğu için karşılaştırma sınırlı.';
+      }
+      const box = $('cmpResult');
+      box.innerHTML = `<div class="cmp-grid">${pmCard(a)}${pmCard(b)}</div>
+        <div class="verdict">⇢ ${escapeHtml(verdict)}</div>`;
+      box.classList.add('show');
+    }
+    $('compareForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = $('cmpError');
+      err.classList.remove('show');
+      const a = $('cmpA').value.trim();
+      const b = $('cmpB').value.trim();
+      if (!a || !b) {
+        err.textContent = 'İki alan adı da gerekli.';
+        err.classList.add('show');
+        return;
+      }
+      const bt = $('cmpBtn');
+      bt.disabled = true;
+      bt.textContent = 'Sorgulanıyor…';
+      $('cmpResult').classList.remove('show');
+      try {
+        const [ra, rb] = await Promise.allSettled([lookupDomain(a), lookupDomain(b)]);
+        if (ra.status === 'rejected' || rb.status === 'rejected') {
+          const msg = [ra, rb]
+            .filter((r) => r.status === 'rejected')
+            .map((r) => r.reason.message)
+            .join(' ');
+          throw new Error(msg || 'Karşılaştırma yapılamadı.');
+        }
+        renderCompare(ra.value, rb.value);
+        addHistory(ra.value.domain);
+        addHistory(rb.value.domain);
+        notifyIfNeeded(ra.value);
+        notifyIfNeeded(rb.value);
+      } catch (ex) {
+        err.textContent = ex.message || 'Karşılaştırma yapılamadı.';
+        err.classList.add('show');
+      } finally {
+        bt.disabled = false;
+        bt.textContent = 'Karşılaştır →';
+      }
+    });
+
+    /* ---------------- TOPLU SORGU ---------------- */
+    function renderBulkRow(tr, domain, data, msg) {
+      if (!data) {
+        tr.innerHTML = `<td class="dom">${escapeHtml(domain)}</td><td colspan="4" class="muted">${escapeHtml(msg || 'Bulunamadı')}</td>`;
+        return;
+      }
+      const st = statusOf(data);
+      tr.innerHTML = `
+        <td class="dom">${escapeHtml(data.domain)}</td>
+        <td>${daysText(data)}</td>
+        <td>${fmtDate(data.expiresAt)}</td>
+        <td>${totalSpanOf(data)}</td>
+        <td><span class="pill ${st.cls}">${st.text}</span></td>`;
+      tr.classList.add('clickable');
+      tr.title = 'Ayrıntı için tıkla';
+      tr.addEventListener('click', () => {
+        switchMode('single');
+        input.value = data.domain;
+        form.requestSubmit();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+    $('bulkForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = $('bulkError');
+      err.classList.remove('show');
+      $('bulkSummary').textContent = '';
+      $('bulkTableWrap').hidden = true;
+      const list = [...new Set(
+        $('bulkInput').value.split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean)
+      )];
+      if (!list.length) {
+        err.textContent = 'En az bir alan adı girin.';
+        err.classList.add('show');
+        return;
+      }
+      if (list.length > 25) {
+        err.textContent = 'En fazla 25 alan adı sorgulanabilir.';
+        err.classList.add('show');
+        return;
+      }
+      const bt = $('bulkBtn');
+      bt.disabled = true;
+      bt.textContent = 'Sorgulanıyor…';
+      const body = $('bulkBody');
+      body.innerHTML = '';
+      $('bulkTableWrap').hidden = false;
+      const rows = list.map((d) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td class="dom">${escapeHtml(d)}</td><td colspan="4" class="muted">Sorgulanıyor…</td>`;
+        body.appendChild(tr);
+        return tr;
+      });
+      let ok = 0;
+      let done = 0;
+      let idx = 0;
+      async function worker() {
+        while (idx < list.length) {
+          const i = idx++;
+          try {
+            const data = await lookupDomain(list[i]);
+            renderBulkRow(rows[i], list[i], data);
+            ok++;
+            addHistory(data.domain);
+            notifyIfNeeded(data);
+          } catch (ex) {
+            renderBulkRow(rows[i], list[i], null, ex.message);
+          }
+          done++;
+          $('bulkSummary').textContent = `${done} / ${list.length} tamamlandı`;
+        }
+      }
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      bt.disabled = false;
+      bt.textContent = 'Tümünü sorgula →';
+      $('bulkSummary').textContent = `${list.length} alan adı sorgulandı: ${ok} kayıtlı, ${list.length - ok} bulunamadı.`;
+    });
+  </script>
+</body>
+</html>
