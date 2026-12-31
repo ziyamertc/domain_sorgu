@@ -21,11 +21,17 @@ Hem tarayıcıda (web) hem de Windows'ta masaüstü uygulaması olarak çalış�
 
 ### Hazır Windows kurulumu (kullanıcı için)
 
-1. `npm run dist` komutuyla kurulum dosyasını üret: `dist-installer/Domain Sorgu Setup 1.0.0.exe`.
-2. Kurulum dosyasına çift tıkla ve adımları izle.
+En kolay yol: [sürümler sayfasından](https://github.com/ziyamertc/domain_sorgu/releases/latest) `Domain.Sorgu.Setup.1.0.0.exe` dosyasını indir.
+
+1. İndirilen dosyaya çift tıkla.
+2. Kurulum penceresini takip et.
 3. Masaüstünde oluşan **Domain Sorgu** kısayoluna çift tıkla.
 
 Kurulumdan sonra ayrıca `node server.js` çalıştırman gerekmez. Uygulama kendi sunucusunu içinde başlatır.
+
+Kurulum dosyasını kendin üretmek istersen `npm run dist` komutunu çalıştır. Dosya `dist-installer` klasörüne yazılır.
+
+> Kurulum dosyası imzasızdır. Windows ilk açılışta uyarı gösterebilir. **Ek bilgi** ve **Yine de çalıştır** seçeneğine tıkla.
 
 ### Kaynaktan çalıştırma (geliştirici için)
 
